@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For Ammu 🌸 · From Choudhury Sahab</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: #07050a;
+      color: #fff8fb;
+      min-height: 620px;
+      display: grid;
+      place-items: center;
+      padding: 8px;
+      overflow-x: hidden;
+    }
+    canvas#petals { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .frame {
+      position: relative; z-index: 2;
+      width: 100%; max-width: 420px; min-height: 600px;
+      border-radius: 26px; padding: 16px 16px 18px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      box-shadow: 0 28px 70px rgba(230, 90, 140, 0.24), 0 12px 30px rgba(0, 0, 0, 0.72);
+      border: 1px solid rgba(255, 200, 220, 0.18);
+      transition: background 0.45s ease;
+    }
+    .prog-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+    .prog { height: 3.5px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); overflow: hidden; }
+    .prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff9ebb, #ffd9a0); }
+    .prog.done .prog-fill, .prog.active .prog-fill { width: 100%; }
+    .body {
+      flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 11px;
+      padding: 4px 0; animation: rise 0.32s ease;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .kicker { font-size: 11px; letter-spacing: 0.08em; font-weight: 700; color: #ffb3cc; }
+    .big {
+      font-size: 46px; font-weight: 850; line-height: 1.02;
+      background: linear-gradient(135deg, #ffffff, #ffb3cc, #ffe1a8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      font-variant-numeric: tabular-nums;
+    }
+    .head { font-size: 22px; font-weight: 800; line-height: 1.22; letter-spacing: -0.02em; }
+    .copy { font-size: 13.5px; line-height: 1.56; color: rgba(255, 245, 250, 0.92); }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 210, 225, 0.2);
+      border-radius: 16px; padding: 12px 13px;
+      font-size: 13px; line-height: 1.55;
+    }
+    .polaroid {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 210, 225, 0.25);
+      border-radius: 16px; padding: 7px 7px 9px;
+      display: flex; flex-direction: column; gap: 6px;
+      align-items: center;
+    }
+    .polaroid img {
+      width: 100%; max-height: 225px; object-fit: cover;
+      border-radius: 11px; display: block;
+    }
+    .polaroid-cap { font-size: 11.5px; color: #ffe1a8; font-weight: 600; }
+    .photo-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .photo-duo img {
+      width: 100%; height: 155px; object-fit: cover;
+      border-radius: 13px; border: 1px solid rgba(255, 210, 225, 0.25);
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 210, 225, 0.18);
+      border-radius: 14px; padding: 10px 11px;
+    }
+    .val { font-size: 19px; font-weight: 800; color: #ffe1a8; font-variant-numeric: tabular-nums; }
+    .lbl { font-size: 11px; color: rgba(255, 240, 245, 0.82); margin-top: 2px; }
+    .heart-btn {
+      align-self: center;
+      border: 1px solid rgba(255, 179, 204, 0.45);
+      background: rgba(255, 179, 204, 0.16);
+      color: #fff; border-radius: 999px;
+      padding: 6px 14px; font-size: 12px; font-weight: 650; cursor: pointer;
+    }
+    .q-form { display: flex; flex-direction: column; gap: 9px; }
+    .q-form input[type="range"] { width: 100%; accent-color: #ff9ebb; }
+    .q-form textarea {
+      width: 100%; border-radius: 12px;
+      border: 1px solid rgba(255, 200, 220, 0.3);
+      background: rgba(0, 0, 0, 0.35); color: #fff;
+      padding: 9px 11px; font-size: 13px; font-family: inherit; resize: none;
+    }
+    .btn-love {
+      border: none;
+      background: linear-gradient(135deg, #ff9ebb, #ffd9a0);
+      color: #1c0b16; border-radius: 999px;
+      padding: 10px 16px; font-size: 13px; font-weight: 800; cursor: pointer;
+      text-align: center; text-decoration: none; display: inline-block;
+    }
+    .ans-box {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 200, 220, 0.3);
+      border-radius: 14px; padding: 10px 12px;
+      font-size: 12px; display: none; flex-direction: column; gap: 7px;
+    }
+    .ans-box.show { display: flex; }
+    .lock-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 200, 220, 0.24);
+      border-radius: 20px; padding: 18px 16px;
+      display: flex; flex-direction: column; gap: 11px; text-align: center;
+    }
+    .pin-input {
+      width: 100%; text-align: center; letter-spacing: 0.35em; font-size: 20px; font-weight: 800;
+      border-radius: 12px; border: 1px solid rgba(255, 200, 220, 0.35);
+      background: rgba(0, 0, 0, 0.35); color: #fff; padding: 10px; outline: none;
+    }
+    .controls { display: flex; justify-content: space-between; align-items: center; }
+    .nav-btn {
+      border: 1px solid rgba(255, 210, 225, 0.3);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff; border-radius: 999px;
+      padding: 8px 16px; font-size: 12.5px; font-weight: 650; cursor: pointer;
+    }
+    .ind { font-size: 12px; color: rgba(255, 240, 245, 0.8); font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <canvas id="petals"></canvas>
+  <div class="frame" id="frame">
+    <div class="prog-row" id="progRow"></div>
+    <div class="body" id="body"></div>
+    <div class="controls" id="controls" style="display:none;">
+      <button class="nav-btn" id="prevBtn" type="button">← Back</button>
+      <span class="ind" id="ind">1 / 8</span>
+      <button class="nav-btn" id="nextBtn" type="button">Next →</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("petals");
+    const ctx = canvas.getContext("2d");
+    let W, H;
+    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+    resize(); window.onresize = resize;
+    const dots = Array.from({ length: 24 }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      r: 1.5 + Math.random() * 2.5, vy: 0.3 + Math.random() * 0.5,
+      vx: (Math.random() - 0.5) * 0.3, a: 0.25 + Math.random() * 0.45
+    }));
+    (function loop() {
+      ctx.clearRect(0, 0, W, H);
+      dots.forEach(d => {
+        d.y += d.vy; d.x += d.vx;
+        if (d.y > H) { d.y = -5; d.x = Math.random() * W; }
+        ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 180, 208, ${d.a})`; ctx.fill();
+      });
+      requestAnimationFrame(loop);
+    })();
+
+    const DAYS_CONNECTED = Math.max(165, Math.floor((Date.now() - new Date("2026-07-20T00:00:00+05:30").getTime()) / 86400000));
+    let unlocked = false;
+
+    const SLIDES = [
+      {
+        bg: "linear-gradient(155deg, #2b1029 0%, #4d193d 50%, #150916 100%)",
+        html: `
+          <div class="kicker">Jan 1, 2027 · ${DAYS_CONNECTED} Days Together 🌸</div>
+          <div class="head">Koi Bhi Digital Gift Kam Hai...</div>
+          <div class="polaroid">
+            <img src="photos/p1.jpg" alt="Ammu" />
+            <div class="polaroid-cap">Meri pyaari Ammu ✨</div>
+          </div>
+          <div class="copy">Koi bhi digital gift yeh nahi dikha sakta ki main aapse kitna pyaar aur care karta hoon—baas yeh ek chhoti si koshish hai apke <b>Choudhury sahab</b> ki taraf se. 🙂🤌🏻</div>
+        `
+      },
+      {
+        bg: "linear-gradient(155deg, #132c28 0%, #1c4f45 50%, #0b1815 100%)",
+        html: `
+          <div class="kicker">20th July · Raat 1:23 AM</div>
+          <div class="head">Jab Ek Stranger Apke DM Mai Aaya</div>
+          <div class="polaroid">
+            <img src="photos/p4.jpg" alt="Ammu 1st Prize Singing" />
+            <div class="polaroid-cap">1st Prize in Song Competition 🏆🎶</div>
+          </div>
+          <div class="glass-card">
+            Aapne kaha thaa <i>"M very afraid of strangers"</i>, auur maine promise kiya thaa: <b>"Harmless Stranger at a Safe Distance."</b> Aapki singing aaj bhi meri favorite hai.
+          </div>
+        `
+      },
+      {
+        bg: "linear-gradient(155deg, #1b1836 0%, #342963 50%, #0f0e1c 100%)",
+        html: `
+          <div class="kicker">Hamari Raat Ki Baatein</div>
+          <div class="big">37,176</div>
+          <div class="copy">Texts—jinmein se <b>20,726</b> raat ke <b>11 PM – 3 AM</b> ke beech huye!</div>
+          <div class="grid">
+            <div class="stat-box"><div class="val">21,607</div><div class="lbl">Apke fast texts 🌸</div></div>
+            <div class="stat-box"><div class="val">15,569</div><div class="lbl">Mere long texts</div></div>
+            <div class="stat-box"><div class="val">569</div><div class="lbl">Shared reels</div></div>
+            <div class="stat-box"><div class="val">37×</div><div class="lbl">"Choudhury sahab"</div></div>
+          </div>
+        `
+      },
+      {
+        bg: "linear-gradient(155deg, #3e1424 0%, #6e203d 50%, #190910 100%)",
+        html: `
+          <div class="kicker">Calls &amp; Muted Nights</div>
+          <div class="big">154 Calls</div>
+          <div class="photo-duo">
+            <img src="photos/p2.jpg" alt="Ammu" />
+            <img src="photos/p3.jpg" alt="Ammu" />
+          </div>
+          <div class="glass-card">
+            27 Jul ki pehli 34m call, 3 Aug ka pehla voice note, 8 Aug ki pehli video call, auur <b>11 Nov ki 2h 11m</b> call (plus muted calls jab <b>akka</b> soyi nahi hoti thi!).
+          </div>
+        `
+      },
+      {
+        bg: "linear-gradient(155deg, #2d2011 0%, #593d18 50%, #140f08 100%)",
+        html: `
+          <div class="kicker">Jo Sab Main Notice Karta Hoon</div>
+          <div class="head">Apki Har Chhoti Baat Yaad Hai</div>
+          <div class="glass-card">
+            🎶 <b>Songs:</b> <i>Ye kanukulla</i> &amp; <i>Koodapiranoor</i><br/>
+            🍛 <b>Food:</b> Mutton biryani, momos, chai, coffee, dosa &amp; ice cream<br/>
+            🌊 <b>Places:</b> Berhampur, Swarnagiri, Puri &amp; samandar<br/>
+            🏡 <b>Family:</b> Mummy, papa, akka, jiju &amp; chhota atthu ❤️
+          </div>
+        `
+      },
+      {
+        bg: "linear-gradient(155deg, #16253b 0%, #244369 50%, #0b121c 100%)",
+        html: `
+          <div class="kicker">Har Dard Mai Sath</div>
+          <div class="head">Jab Aap "Nai Khana" Bolti Thi...</div>
+          <div class="glass-card">
+            Chahe woh har month ke <b>periods</b> (Aug 13, Sep 10, Oct 11, Nov 11, Dec 6–18) ka pain ho, ya bar-bar <b>sardi aur bukhar</b>—mujhe sach mein apki chinta hoti thi auur aaj bhi hoti hai. 🤧🤌🏻
+          </div>
+          <button class="heart-btn" id="hugBtn" type="button">Tap for a Virtual Hug 🫂</button>
+          <div id="hugMsg" style="text-align:center;font-size:12px;color:#ffe1a8;min-height:18px;"></div>
+        `
+      },
+      {
+        bg: "linear-gradient(155deg, #2d1433 0%, #572159 50%, #130916 100%)",
+        html: `
+          <div class="kicker">Happy Birthday Ammu 🎂</div>
+          <div class="polaroid">
+            <img src="photos/p5.jpg" alt="Ammu" />
+            <div class="polaroid-cap">Always proud of you 🌸</div>
+          </div>
+          <div class="glass-card">
+            Jis tarah aap akeli apne <b>Master's</b> ke liye itni mehnat kar rahi ho, I'm genuinely proud of you. Bas khush rehna, apna dhyaan rakhna.<br/><b>— Prem (Choudhury sahab 🙂)</b>
+          </div>
+        `
+      },
+      {
+        bg: "linear-gradient(155deg, #2b1126 0%, #571d44 50%, #140812 100%)",
+        html: `
+          <div class="kicker">Aakhri Sawal · Sach Batana 😉</div>
+          <div class="head">Ek Chhota Sa Sawal...</div>
+          <div class="q-form">
+            <label style="font-size:12px;">Yeh surprise kaisa laga? (<b id="impVal">10</b>/10)</label>
+            <input id="impRange" type="range" min="1" max="10" value="10" />
+            <label style="font-size:12px;">Apne Choudhury sahab ke liye pyaar? (<b id="loveVal">100</b>%)</label>
+            <input id="loveRange" type="range" min="0" max="100" value="100" />
+            <textarea id="noteInput" rows="2" placeholder="Ek sach baat jo aap Prem ko bolna chahti ho..."></textarea>
+            <button class="btn-love" id="saveAnsBtn" type="button">Lock My Answer 🌸</button>
+            <div class="ans-box" id="ansBox">
+              <div id="ansPreview"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a class="btn-love" id="waSendBtn" href="#" style="padding:7px 14px;font-size:12px;">Send on WhatsApp 💬</a>
+                <button class="nav-btn" id="copyAnsBtn" type="button" style="padding:7px 12px;font-size:12px;">Copy</button>
+              </div>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    let idx = 0;
+    function render() {
+      if (!unlocked) {
+        document.getElementById("frame").style.background = "linear-gradient(155deg, #260f26 0%, #451839 50%, #120813 100%)";
+        document.getElementById("progRow").innerHTML = "";
+        document.getElementById("controls").style.display = "none";
+        document.getElementById("body").innerHTML = `
+          <div class="lock-card">
+            <div class="kicker">Locked For Ammu 🌸</div>
+            <div class="head">Pehle Ek Chhota Sa Guess 😉</div>
+            <div class="copy">Isse unlock karne ke liye apna secret 4-digit code daalo:<br/><b>Hint:</b> Mera birthday day (<i>10</i> May) + Apka birthday day (<i>01</i> Jan) ✨</div>
+            <input class="pin-input" id="pinInput" type="tel" maxlength="4" placeholder="••••" />
+            <button class="btn-love" id="unlockBtn" type="button">Unlock My Gift 🔓</button>
+            <div id="pinErr" style="font-size:12px;color:#ffe1a8;min-height:18px;"></div>
+          </div>
+        `;
+        document.getElementById("unlockBtn").onclick = () => {
+          const val = document.getElementById("pinInput").value.trim();
+          if (val === "1001") {
+            unlocked = true;
+            document.getElementById("controls").style.display = "flex";
+            render();
+          } else {
+            document.getElementById("pinErr").textContent = "Almost! Try 10 + 01 = 1001 😉";
+          }
+        };
+        return;
+      }
+      document.getElementById("controls").style.display = "flex";
+      document.getElementById("frame").style.background = SLIDES[idx].bg;
+      const prog = document.getElementById("progRow");
+      prog.innerHTML = "";
+      SLIDES.forEach((_, i) => {
+        const d = document.createElement("div");
+        d.className = `prog ${i < idx ? "done" : i === idx ? "active" : ""}`;
+        d.innerHTML = `<div class="prog-fill"></div>`;
+        prog.appendChild(d);
+      });
+      const body = document.getElementById("body");
+      body.style.animation = "none"; body.offsetHeight; body.style.animation = "";
+      body.innerHTML = SLIDES[idx].html;
+
+      document.getElementById("ind").textContent = `${idx + 1} / ${SLIDES.length}`;
+      document.getElementById("prevBtn").style.opacity = idx === 0 ? "0.35" : "1";
+      document.getElementById("nextBtn").textContent = idx === SLIDES.length - 1 ? "Replay ↺" : "Next →";
+
+      const hugBtn = document.getElementById("hugBtn");
+      if (hugBtn) {
+        hugBtn.onclick = () => {
+          document.getElementById("hugMsg").textContent = "Warmest hug sent to you, Ammu 🫂🌸";
+        };
+      }
+
+      if (idx === SLIDES.length - 1) {
+        const imp = document.getElementById("impRange");
+        const love = document.getElementById("loveRange");
+        const note = document.getElementById("noteInput");
+        const box = document.getElementById("ansBox");
+        const prev = document.getElementById("ansPreview");
+        const waBtn = document.getElementById("waSendBtn");
+
+        imp.oninput = () => document.getElementById("impVal").textContent = imp.value;
+        love.oninput = () => document.getElementById("loveVal").textContent = love.value;
+
+        function updateBox(msg) {
+          prev.textContent = msg;
+          waBtn.href = `https://wa.me/917683984108?text=${encodeURIComponent(msg)}`;
+          box.classList.add("show");
+        }
+
+        const saved = localStorage.getItem("ammu_wrap_answer_2027");
+        if (saved) updateBox(saved);
+
+        document.getElementById("saveAnsBtn").onclick = () => {
+          const msg = `Ammu's Answer 🌸\nSurprise: ${imp.value}/10\nLove: ${love.value}%\nNote: "${note.value.trim() || 'Always smiling 🌸'}"`;
+          localStorage.setItem("ammu_wrap_answer_2027", msg);
+          updateBox(msg);
+        };
+
+        document.getElementById("copyAnsBtn").onclick = () => {
+          navigator.clipboard?.writeText(prev.textContent).catch(() => {});
+          document.getElementById("copyAnsBtn").textContent = "Copied ✓";
+        };
+      }
+    }
+
+    document.getElementById("prevBtn").onclick = () => { if (idx > 0) { idx--; render(); } };
+    document.getElementById("nextBtn").onclick = () => { idx = idx < SLIDES.length - 1 ? idx + 1 : 0; render(); };
+    render();
+  </script>
+</body>
+</html>
